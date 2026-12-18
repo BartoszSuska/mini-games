@@ -1,6 +1,6 @@
 import type { Card as CardType } from "@/games/common/typesUtils"
 import Card from "@/games/common/components/Card"
-import { calculateCardSpacing } from "@/games/common/layoutUtils"
+import { columnCardSpacing } from "@/games/common/layoutUtils"
 import { canMoveFromTableau } from "../game"
 import { useDroppable } from "@dnd-kit/react"
 import type { RefObject } from "react";
@@ -13,6 +13,7 @@ type SpiderTableauProps = {
     tableauGap: number;
     activeDragId: string | null;
     invalidCardIds: string[];
+    onCardClick: (columnIndex: number, cardIndex: number) => void;
     isDealing: boolean;
     stockRef: RefObject<HTMLDivElement | null>;
     dealId: number;    
@@ -26,14 +27,13 @@ type SpiderTableauColumnProps = {
     tableauHeight: number;
     activeDragId: string | null;
     invalidCardIds: string[];
+    onCardClick: (columnIndex: number, cardIndex: number) => void;
     isDealing: boolean;
     stockRef: RefObject<HTMLDivElement | null>;
     dealIndexStart: number;
     dealId: number;
 }
 
-const MIN_CARD_SPACING_RATIO = 0.08;
-const MAX_CARD_SPACING_RATIO = 0.25;
 
 function SpiderTableauColumn({
     tableau,
@@ -43,6 +43,7 @@ function SpiderTableauColumn({
     tableauHeight,
     activeDragId,
     invalidCardIds,
+    onCardClick,
     isDealing,
     stockRef,
     dealIndexStart,
@@ -60,16 +61,7 @@ function SpiderTableauColumn({
         )
         : -1;
 
-    const minSpacing = cardHeight * MIN_CARD_SPACING_RATIO
-    const maxSpacing = cardHeight * MAX_CARD_SPACING_RATIO
-
-    const spacing = calculateCardSpacing(
-        column.length,
-        tableauHeight,
-        cardHeight,
-        minSpacing,
-        maxSpacing,
-    )
+    const spacing = columnCardSpacing(column.length, tableauHeight, cardHeight)
 
     const columnHeight = Math.max(0, column.length - 1) * spacing + cardHeight
 
@@ -98,6 +90,7 @@ function SpiderTableauColumn({
                         card={card}
                         className="spider__tableau-card"
                         draggable={canDrag}
+                        onClick={canDrag ? () => onCardClick(columnIndex, cardIndex) : undefined}
                         enterFrom={stockRef}
                         enterDelay={columnIndex * 45}
                         invalid={invalidCardIds.includes(card.id)}
@@ -131,6 +124,7 @@ function SpiderTableau({
     tableauGap,
     activeDragId,
     invalidCardIds,
+    onCardClick,
     isDealing,
     stockRef,
     dealId,
@@ -162,6 +156,7 @@ function SpiderTableau({
                         tableauHeight={tableauHeight}
                         activeDragId={activeDragId}
                         invalidCardIds={invalidCardIds}
+                        onCardClick={onCardClick}
                         isDealing={isDealing}
                         stockRef={stockRef}
                         dealId={dealId}

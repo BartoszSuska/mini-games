@@ -98,3 +98,64 @@
 [data-dnd-overlay]:not([data-dnd-dragging]) {
     visibility: hidden;
 }
+
+/* =========================
+   Phones and touch screens
+   ========================= */
+
+/* The game boards handle every touch themselves (drag and tap), so the browser must not
+   scroll, zoom or pull-to-refresh under a finger. */
+.solitaire__board,
+.spider__board,
+.animals__board {
+    touch-action: none;
+}
+
+html,
+body {
+    overscroll-behavior: none;
+}
+
+/* A long press on a card must not open the "save image" menu or select anything. */
+.flippable-card__face,
+.solitaire__card,
+.solitaire__card img,
+.solitaire__drag-overlay-card,
+.spider__drag-overlay-card,
+.spider__completed-card,
+.animals__ball img {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Narrow screens: a tighter frame and header, so the cards get as much width as possible. */
+@media (max-width: 500px) {
+    main.solitaire,
+    main.spider,
+    main.animals {
+        padding: 8px 6px;
+    }
+
+    main :is(.solitaire__header, .spider__header, .animals__header) {
+        margin-bottom: 10px;
+        gap: 8px;
+    }
+
+    main :is(.solitaire__header, .spider__header, .animals__header) h2 {
+        font-size: 20px;
+    }
+
+    main :is(
+        .solitaire__back-button,
+        .solitaire__new-game-button,
+        .spider__back-button,
+        .spider__new-game-button,
+        .animals__back-button,
+        .animals__new-game-button
+    ) {
+        padding: 6px 10px;
+        font-size: 14px;
+    }
+}

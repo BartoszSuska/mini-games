@@ -307,3 +307,38 @@ function removeCompletedSequences(
         completedSequences: newCompletedSequences,
     }
 }
+// Tap-to-move (handy on phones): moves the run starting at the tapped card to the best
+// column for it: onto the next rank of the same suit, then onto the next rank of any
+// suit, then into an empty column. Returns null when it cannot move.
+export function autoMoveSequence(
+    tableau: Card[][],
+    completedSequences: Card[][],
+    columnIndex: number,
+    cardIndex: number
+): { tableau: Card[][]; completedSequences: Card[][] } | null {
+    if (!canMoveFromTableau(tableau, columnIndex, cardIndex)) {
+        return null
+    }
+
+    const card = tableau[columnIndex][cardIndex]
+    const rankOf = (target: Card[]) => {
+        const top = target.at(-1)
+        if (!top) return cardIndex > 0 ? 3 : 99 // empty column: last resort, and pointless for a whole column
+        if (top.rank !== card.rank + 1) return 99
+        return top.suit === card.suit ? 1 : 2
+    }
+
+    const targets = tableau
+        .map((target, index) => ({ index, preference: index === columnIndex ? 99 : rankOf(target) }))
+        .filter((target) => target.preference < 99)
+        .sort((a, b) => a.preference - b.preference)
+
+    for (const target of targets) {
+        const result = moveSequenceToTableau(tableau, completedSequences, columnIndex, cardIndex, target.index)
+        if (result.tableau !== tableau) {
+            return result
+        }
+    }
+
+    return null
+}

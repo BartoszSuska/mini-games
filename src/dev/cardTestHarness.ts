@@ -2,6 +2,7 @@
 //
 // In the browser console on a game page:
 //   await cardTest.runSolitaire()   // or cardTest.runSpider()
+//   await cardTest.runSolitaire({ pointer: "touch" })   // drag like a finger on a phone
 //   cardTest.lastReport             // per-step frame counts and every glitch found
 //
 // The probe records every card's on-screen position on every animation frame and flags:
@@ -176,10 +177,13 @@ function centerOf(target: Element | { x: number; y: number }) {
     return { x: rect.left + rect.width / 2, y: rect.top + Math.min(rect.height / 2, 30) }
 }
 
+// "mouse" or "touch": runSolitaire/runSpider({ pointer: "touch" }) drags like a finger.
+let pointerType: "mouse" | "touch" = "mouse"
+
 function pointer(type: string, x: number, y: number, target: EventTarget) {
     target.dispatchEvent(new PointerEvent(type, {
         bubbles: true, cancelable: true, composed: true,
-        pointerId: 1, pointerType: "mouse", isPrimary: true,
+        pointerId: 1, pointerType, isPrimary: true,
         button: 0, buttons: type === "pointerup" ? 0 : 1,
         clientX: x, clientY: y,
     }))
@@ -294,8 +298,11 @@ async function newSolitaireGame(difficulty: 0 | 1) {
     document.querySelectorAll<HTMLElement>(".solitaire__difficulty-option")[difficulty]?.click()
 }
 
-async function runSolitaire(): Promise<StepReport[]> {
+type RunOptions = { pointer?: "mouse" | "touch" }
+
+async function runSolitaire({ pointer = "mouse" }: RunOptions = {}): Promise<StepReport[]> {
     report = []
+    pointerType = pointer
     await step("deal (easy)", () => newSolitaireGame(0), 2800)
     await step("draw 4 cards", async () => {
         for (let i = 0; i < 4; i++) { click(solitaireStock()!); await wait(320) }
@@ -411,8 +418,9 @@ async function newSpiderGame(difficulty: 0 | 1 | 2) {
     document.querySelectorAll<HTMLElement>(".spider__difficulty-option")[difficulty]?.click()
 }
 
-async function runSpider(): Promise<StepReport[]> {
+async function runSpider({ pointer = "mouse" }: RunOptions = {}): Promise<StepReport[]> {
     report = []
+    pointerType = pointer
     await step("deal (one suit)", () => newSpiderGame(0), 4200)
     for (let i = 0; i < 5; i++) {
         const move = findSpiderMove()

@@ -1,14 +1,16 @@
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react"
-import type {GameState, Difficulty} from "../games/solitaire/types"
+import type {GameState, Difficulty, CardSource} from "../games/solitaire/types"
 import type {Card as CardType} from "../games/common/typesUtils"
 import { dealSeededGame, pickWinnableSeed } from "../games/solitaire/deals"
-import { drawFromStock, recycleWaste, moveCardToFoundation, getFoundationIndex, moveCardToTableau } from "../games/solitaire/game"
+import { autoMoveCard, drawFromStock, recycleWaste, moveCardToFoundation, moveCardToTableau } from "../games/solitaire/game"
 import Tableau from "../games/solitaire/components/Tableau"
 import "../games/solitaire/solitaire.css"
 import useSolitaireLayout from "../games/solitaire/hooks/useSolitaireLayout"
 import TopRow from "../games/solitaire/components/TopRow";
 import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
+import { cardDragSensors } from "@/games/common/dndSensors";
+import { columnCardSpacing } from "@/games/common/layoutUtils";
 import VictoryModal from "../games/solitaire/components/VictoryModal";
 import { LanguageProvider, useLanguage } from "@/LanguageContext";
 import DifficultyModal from "@/games/solitaire/components/DifficultyModal";
@@ -94,72 +96,43 @@ function Solitaire() {
     setGameState(recycleWaste(gameState))
   }
 
+  function flagInvalid(cardId: string) {
+    setInvalidCardId(cardId)
+    setTimeout(() => {
+      setInvalidCardId(null)
+    }, 350)
+  }
+
+  // Tap-to-move: a tapped card goes to its foundation if it can, otherwise to the first
+  // column that takes it. A card with nowhere to go shakes.
+  function playTap(card: CardType, source: CardSource) {
+    if (!gameState) {
+      return
+    }
+
+    const next = autoMoveCard(gameState, card, source)
+
+    if (next === gameState) {
+      flagInvalid(card.id)
+      return
+    }
+
+    setGameState(next)
+  }
+
   function handleWasteClick() {
-    if(!gameState){
-      return
+    const card = gameState?.waste.at(-1)
+
+    if (card) {
+      playTap(card, { type: "waste" })
     }
-
-    const card = gameState.waste.at(-1)
-
-    if(!card){
-      return
-    }
-
-    const foundationIndex = getFoundationIndex(
-      card,
-      gameState.foundations
-    )
-
-    if(foundationIndex === -1) {
-      setInvalidCardId(card.id)
-      setTimeout(() => {
-        setInvalidCardId(null)
-      }, 350)
-      return
-    }
-
-    setGameState(
-      moveCardToFoundation(
-        gameState,
-        card,
-        {type: "waste"},
-        foundationIndex
-      )
-    )
   }
 
   function handleTableauCardClick(
     card: CardType,
     columnIndex: number
   ) {
-    if (!gameState) {
-      return;
-    }
-
-    const foundationIndex = getFoundationIndex(
-      card,
-      gameState.foundations
-    )
-
-    if(foundationIndex === -1) {
-      setInvalidCardId(card.id)
-      setTimeout(() => {
-        setInvalidCardId(null)
-      }, 350)
-      return
-    }
-
-    setGameState(
-      moveCardToFoundation(
-        gameState,
-        card,
-        {
-          type: "tableau",
-          columnIndex,
-        },
-        foundationIndex
-      )
-    );
+    playTap(card, { type: "tableau", columnIndex })
   }
 
   function SolitaireDragOverlay({
@@ -239,14 +212,8 @@ function Solitaire() {
     //take all cards from dragged card to end of column
     const cardsToMove = column.slice(cardIndex)
 
-    const spacing = Math.min(
-      cardHeight * 0.25,
-      Math.max(
-        cardHeight * 0.08,
-        (window.innerHeight - cardHeight) /
-          Math.max(1, cardsToMove.length - 1)
-      )
-    )
+    // Same spacing as the column it came from, so the carried stack looks unchanged.
+    const spacing = columnCardSpacing(column.length, tableauHeight, cardHeight)
 
     return (
       <div
@@ -311,6 +278,7 @@ function Solitaire() {
           }
         >
           <DragDropProvider
+            sensors={cardDragSensors}
             onDragStart={(event) => {
               const source = event.operation.source;
               if(!source)

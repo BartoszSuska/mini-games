@@ -2,13 +2,15 @@ import { useState, useEffect, useRef} from 'react'
 import { LanguageProvider, useLanguage } from '@/LanguageContext'
 import { useNavigate } from "react-router-dom";
 import { dealSeededSpiderGame, pickWinnableSpiderSeed } from '@/games/spider/deals';
-import { dealFromStock, moveSequenceToTableau, canPlaceSequenceOnTableau, canMoveFromTableau } from '@/games/spider/game';
+import { autoMoveSequence, dealFromStock, moveSequenceToTableau, canPlaceSequenceOnTableau, canMoveFromTableau } from '@/games/spider/game';
 import SpiderTableau from '@/games/spider/components/SpiderTableau';
 import useSpiderLayout from '@/games/spider/hooks/useSpiderLayout';
 import type { SpiderDifficulty, SpiderGameState } from '@/games/spider/types';
 import SpiderTopRow from '@/games/spider/components/SpiderTopRow';
 import "@/games/spider/spider.css"
 import { DragDropProvider, DragOverlay } from '@dnd-kit/react';
+import { cardDragSensors } from "@/games/common/dndSensors";
+import { columnCardSpacing } from "@/games/common/layoutUtils";
 import DifficultyModal from '@/games/spider/components/SpiderDifficultyModal';
 import SpiderVictoryModal from '@/games/spider/components/SpiderVictoryModal'
 import { captureDragOverlayPositions, resetCardPositions } from '@/games/common/cardMotion';
@@ -77,6 +79,37 @@ function Spider() {
         setShowDifficultyModal(false);
     }
 
+    // Tap-to-move: the run starting at the tapped card goes to the best column for it.
+    // A run with nowhere to go shakes.
+    function handleCardClick(columnIndex: number, cardIndex: number) {
+        if (!gameState) {
+            return
+        }
+
+        const result = autoMoveSequence(
+            gameState.tableau,
+            gameState.completedSequences,
+            columnIndex,
+            cardIndex
+        )
+
+        if (!result) {
+            setInvalidCardIds(
+                gameState.tableau[columnIndex].slice(cardIndex).map((card) => card.id)
+            )
+            setTimeout(() => {
+                setInvalidCardIds([])
+            }, 350)
+            return
+        }
+
+        setGameState({
+            ...gameState,
+            tableau: result.tableau,
+            completedSequences: result.completedSequences,
+        })
+    }
+
     function handleStockClick() {
         if(!gameState){
             return
@@ -120,14 +153,8 @@ function Spider() {
 
         const cardsToMove = column.slice(cardIndex)
 
-        const spacing = Math.min(
-            cardHeight * 0.25,
-            Math.max(
-                cardHeight * 0.08,
-                (window.innerHeight - cardHeight) /
-                    Math.max(1, cardsToMove.length - 1)
-            )
-        )
+        // Same spacing as the column it came from, so the carried stack looks unchanged.
+        const spacing = columnCardSpacing(column.length, tableauHeight, cardHeight)
 
         return (
             <div
@@ -195,6 +222,7 @@ function Spider() {
                     }
                 >
                     <DragDropProvider
+                      sensors={cardDragSensors}
                         onDragStart={(event) => {
                             const source = event.operation.source;
 
@@ -317,6 +345,7 @@ function Spider() {
                             tableauGap={tableauGap}
                             activeDragId={activeDragId}
                             invalidCardIds={invalidCardIds}
+                            onCardClick={handleCardClick}
                             isDealing={isDealing}
                             stockRef={stockRef}
                             dealId={dealId}

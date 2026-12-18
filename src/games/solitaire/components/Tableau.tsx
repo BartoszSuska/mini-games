@@ -1,5 +1,5 @@
 import type { Card as CardType } from "@/games/common/typesUtils";
-import { calculateCardSpacing } from "@/games/common/layoutUtils";
+import { columnCardSpacing } from "@/games/common/layoutUtils";
 import Card from "../../common/components/Card"
 import { useDroppable } from "@dnd-kit/react";
 import type { RefObject } from "react";
@@ -30,8 +30,6 @@ type TableauColumnProps = {
   dealId: number;
 }
 
-const MIN_CARD_SPACING_RATIO = 0.08;
-const MAX_CARD_SPACING_RATIO = 0.25;
 
 function TableauColumn({
   column,
@@ -50,17 +48,7 @@ function TableauColumn({
     id: `tableau-${columnIndex}`
   })
 
-  const minSpacing = cardHeight * MIN_CARD_SPACING_RATIO
-
-  const maxSpacing = cardHeight * MAX_CARD_SPACING_RATIO
-
-  const spacing = calculateCardSpacing(
-    column.length,
-    availableHeight,
-    cardHeight,
-    minSpacing,
-    maxSpacing
-  )
+  const spacing = columnCardSpacing(column.length, availableHeight, cardHeight)
 
   const columnHeight = Math.max(0, column.length - 1) * spacing + cardHeight
 
@@ -84,7 +72,6 @@ function TableauColumn({
       ) : (
         
         column.map((card, cardIndex) => {
-          const isTopCard = cardIndex === column.length -1
           const isBeingDragged =
             activeCardIndex !== -1 &&
             cardIndex >= activeCardIndex
@@ -104,9 +91,9 @@ function TableauColumn({
                   layoutKey: `${cardHeight}:${availableHeight}`,
               }}              
               onClick={
-                isTopCard
+                card.faceUp
                   ? () => onCardClick(card, columnIndex)
-                  : undefined 
+                  : undefined
               }
               style={
                 {

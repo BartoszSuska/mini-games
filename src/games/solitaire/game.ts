@@ -388,3 +388,53 @@ export function moveCardToTableau(
         tableau,
     }
 }
+
+// Tap-to-move (handy on phones): sends a tapped card home to its foundation when it is
+// the top card of its pile and fits there; otherwise moves it, with the cards on top of
+// it, onto the first column that accepts it (columns with cards before empty ones).
+// Returns the same state when the card has nowhere to go.
+export function autoMoveCard(
+    gameState: GameState,
+    card: Card,
+    source: CardSource
+): GameState {
+    if (source.type === "foundation" || !card.faceUp) {
+        return gameState
+    }
+
+    const sourceColumn = source.type === "tableau" ? gameState.tableau[source.columnIndex] : null
+    const isTopCard = source.type === "waste"
+        ? gameState.waste.at(-1)?.id === card.id
+        : sourceColumn?.at(-1)?.id === card.id
+
+    if (isTopCard) {
+        const foundationIndex = getFoundationIndex(card, gameState.foundations)
+        if (foundationIndex !== -1) {
+            const next = moveCardToFoundation(gameState, card, source, foundationIndex)
+            if (next !== gameState) {
+                return next
+            }
+        }
+    }
+
+    const cardIndex = sourceColumn ? sourceColumn.findIndex((c) => c.id === card.id) : -1
+    const targets = gameState.tableau
+        .map((column, index) => ({ index, empty: column.length === 0 }))
+        .sort((a, b) => Number(a.empty) - Number(b.empty))
+
+    for (const target of targets) {
+        if (source.type === "tableau" && target.index === source.columnIndex) {
+            continue
+        }
+        // A king that already heads its own column gains nothing from moving to an empty one.
+        if (target.empty && cardIndex === 0) {
+            continue
+        }
+        const next = moveCardToTableau(gameState, card, source, target.index)
+        if (next !== gameState) {
+            return next
+        }
+    }
+
+    return gameState
+}
