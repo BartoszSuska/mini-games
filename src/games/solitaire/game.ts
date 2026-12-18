@@ -145,53 +145,7 @@ export function moveCardToFoundation(
             }
     }
 
-    if(!card.faceUp){
-        return gameState
-    }
-
-    const foundations = gameState.foundations.map(
-        (foundation, index) =>
-            index === foundationIndex
-                ? [...foundation, card]
-                : foundation
-    )
-
-    let waste = gameState.waste
-    let tableau = gameState.tableau
-
-    if(source.type === "waste") {
-        waste = gameState.waste.slice(0, -1)
-    }
-
-    if (source.type === "tableau") {
-        tableau = gameState.tableau.map(
-            (column, index) => {
-                if (index !== source.columnIndex) {
-                    return column;
-                }
-
-                const newColumn = column.slice(0, -1);
-
-                const lastCard = newColumn.at(-1);
-
-                if (lastCard && !lastCard.faceUp) {
-                    newColumn[newColumn.length - 1] = {
-                        ...lastCard,
-                        faceUp: true,
-                    };
-                }
-
-                return newColumn;
-            }
-        );
-    }
-
-    return {
-        ...gameState,
-        waste,
-        tableau,
-        foundations
-    }
+    return placeCardOnFoundation(gameState, card, source, foundationIndex)
 }
 
 export function moveCardToFoundationWithoutGameRules(
@@ -200,46 +154,87 @@ export function moveCardToFoundationWithoutGameRules(
   source: CardSource,
   foundationIndex: number
 ): GameState {
+    return placeCardOnFoundation(gameState, card, source, foundationIndex)
+}
+
+// Moves a single card onto a foundation and removes it from where it came from.
+// Only the top card of its pile can go: a card with other cards on top of it,
+// or a card that is not where `source` says, leaves the game unchanged.
+function placeCardOnFoundation(
+    gameState: GameState,
+    card: Card,
+    source: CardSource,
+    foundationIndex: number
+): GameState {
     if (!card.faceUp) {
-        return gameState;
+        return gameState
     }
 
-    const foundations = gameState.foundations.map(
-        (foundation, index) =>
-        index === foundationIndex
-            ? [...foundation, card]
-            : foundation
-    );
+    if (!gameState.foundations[foundationIndex]) {
+        return gameState
+    }
 
-    let waste = gameState.waste;
-    let tableau = gameState.tableau;
+    let waste = gameState.waste
+    let tableau = gameState.tableau
+    let foundations = gameState.foundations
 
-    if(source.type === "waste") {
-        waste = gameState.waste.slice(0, -1)
+    if (source.type === "waste") {
+        if (waste.at(-1)?.id !== card.id) {
+            return gameState
+        }
+
+        waste = waste.slice(0, -1)
     }
 
     if (source.type === "tableau") {
-        tableau = gameState.tableau.map(
-            (column, index) => {
-                if (index !== source.columnIndex) {
-                    return column;
-                }
+        const sourceColumn = tableau[source.columnIndex]
 
-                const newColumn = column.slice(0, -1);
+        if (!sourceColumn || sourceColumn.at(-1)?.id !== card.id) {
+            return gameState
+        }
 
-                const lastCard = newColumn.at(-1);
-
-                if (lastCard && !lastCard.faceUp) {
-                    newColumn[newColumn.length - 1] = {
-                        ...lastCard,
-                        faceUp: true,
-                    };
-                }
-
-                return newColumn;
+        tableau = tableau.map((column, index) => {
+            if (index !== source.columnIndex) {
+                return column
             }
-        );
+
+            const newColumn = column.slice(0, -1)
+            const lastCard = newColumn.at(-1)
+
+            if (lastCard && !lastCard.faceUp) {
+                newColumn[newColumn.length - 1] = {
+                    ...lastCard,
+                    faceUp: true,
+                }
+            }
+
+            return newColumn
+        })
     }
+
+    if (source.type === "foundation") {
+        if (source.foundationIndex === foundationIndex) {
+            return gameState
+        }
+
+        const sourceFoundation = foundations[source.foundationIndex]
+
+        if (!sourceFoundation || sourceFoundation.at(-1)?.id !== card.id) {
+            return gameState
+        }
+
+        foundations = foundations.map((foundation, index) =>
+            index === source.foundationIndex
+                ? foundation.slice(0, -1)
+                : foundation
+        )
+    }
+
+    foundations = foundations.map((foundation, index) =>
+        index === foundationIndex
+            ? [...foundation, card]
+            : foundation
+    )
 
     return {
         ...gameState,

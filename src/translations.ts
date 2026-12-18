@@ -22,7 +22,20 @@ export const translations = {
         games: {
             solitaire: "Pasjans",
             spider: "Pająk",
-        }
+            animals: "Zwierzaki",
+        },
+        animals: {
+            chooseTime: "Wybierz czas gry",
+            minutes: "minut",
+            shortGame: "Krótka gra",
+            mediumGame: "Średnia gra",
+            longGame: "Długa gra",
+            time: "Czas",
+            score: "Wynik",
+            timeUp: "Koniec czasu!",
+            best: "Najlepszy wynik",
+            newRecord: "Nowy rekord!",
+        },
     },
 
     en: {
@@ -46,6 +59,19 @@ export const translations = {
         games: {
             solitaire: "Solitaire",
             spider: "Spider",
-        }        
+            animals: "Animal Match",
+        },
+        animals: {
+            chooseTime: "Choose game length",
+            minutes: "minutes",
+            shortGame: "Short game",
+            mediumGame: "Medium game",
+            longGame: "Long game",
+            time: "Time",
+            score: "Score",
+            timeUp: "Time's up!",
+            best: "Best score",
+            newRecord: "New record!",
+        },
     },
 } as const

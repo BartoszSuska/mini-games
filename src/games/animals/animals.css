@@ -1,0 +1,587 @@
+.animals {
+    height: 100dvh;
+    min-height: 0;
+
+    padding: clamp(10px, 3vw, 30px);
+
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+/* =========================
+   Header (same look as Solitaire and Spider)
+   ========================= */
+
+.animals__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 14px;
+
+    flex-shrink: 0;
+}
+
+.animals__header h2 {
+    margin: 0;
+}
+
+.animals__back-button,
+.animals__new-game-button {
+    padding: 8px 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: var(--bg);
+    color: var(--text-h);
+
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        transform 0.15s ease;
+}
+
+.animals__back-button:hover {
+    background: var(--accent-bg);
+    border-color: var(--accent-border);
+    color: var(--accent);
+}
+
+.animals__back-button:active,
+.animals__new-game-button:active {
+    transform: translateY(1px);
+}
+
+.animals__new-game-button {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+
+.animals__new-game-button:hover {
+    filter: brightness(1.08);
+}
+
+/* =========================
+   Stats
+   ========================= */
+
+.animals__stats {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+
+    margin-bottom: 14px;
+
+    color: var(--text);
+    font-size: 16px;
+
+    flex-shrink: 0;
+}
+
+.animals__stats strong {
+    color: var(--text-h);
+    font-variant-numeric: tabular-nums;
+}
+
+.animals__timer strong {
+    display: inline-block;
+    min-width: 3.2em;
+    text-align: left;
+}
+
+/* Last 10 seconds. */
+.animals__timer--low,
+.animals__timer--low strong {
+    color: #ef4444;
+}
+
+.animals__timer--low strong {
+    animation: animals-tick 1s ease-in-out infinite;
+}
+
+@keyframes animals-tick {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+/* =========================
+   Board
+   ========================= */
+
+.animals__area {
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.animals__board {
+    position: relative;
+
+    width: calc(var(--cell) * 10);
+    height: calc(var(--cell) * 10);
+
+    border-radius: 14px;
+
+    /* Clips balls dropping in from above during the deal. */
+    overflow: hidden;
+
+    background-color: color-mix(in srgb, var(--text) 7%, transparent);
+    background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--text) 10%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--text) 10%, transparent) 1px, transparent 1px);
+    background-size: var(--cell) var(--cell);
+
+    box-shadow:
+        inset 0 0 0 1px var(--border),
+        var(--shadow);
+}
+
+.animals__ball {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: var(--cell);
+    height: var(--cell);
+
+    padding: 0;
+    border: 0;
+    background: none;
+
+    cursor: pointer;
+
+    transform: translate(
+        calc(var(--column) * var(--cell)),
+        calc(var(--row) * var(--cell))
+    );
+    transition: transform var(--move-ms) var(--move-ease);
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+.animals__ball:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
+    border-radius: 50%;
+}
+
+.animals__ball img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 7%;
+    box-sizing: border-box;
+
+    user-select: none;
+    pointer-events: none;
+
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
+
+    transition:
+        transform 0.15s ease,
+        filter 0.15s ease;
+}
+
+.animals__ball:hover img {
+    transform: scale(1.06);
+}
+
+.animals__ball--selected img,
+.animals__ball--selected:hover img {
+    transform: scale(1.14);
+
+    filter:
+        drop-shadow(0 0 3px var(--accent))
+        drop-shadow(0 0 8px var(--accent));
+}
+
+.animals__ball--neighbour::after {
+    content: "";
+
+    position: absolute;
+    inset: 12%;
+
+    border-radius: 50%;
+    border: 2px dashed var(--accent-border);
+
+    pointer-events: none;
+}
+
+.animals__ball--popping img {
+    animation: animals-pop var(--pop-ms) ease-in forwards;
+}
+
+@keyframes animals-pop {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    35% {
+        transform: scale(1.25);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+
+/* New game: balls drop in from above, bottom rows first. Uses `translate`,
+   which adds to the `transform` that places the ball in its cell. */
+.animals__ball--entering {
+    animation: animals-enter var(--deal-drop-ms) cubic-bezier(0.3, 1.25, 0.6, 1) var(--enter-delay) backwards;
+    pointer-events: none;
+}
+
+@keyframes animals-enter {
+    from {
+        translate: 0 calc(var(--enter-rows) * var(--cell) * -1);
+    }
+
+    to {
+        translate: 0 0;
+    }
+}
+
+/* New animals that refill the board drop in from above it, as far as the gap they fill,
+   with the same falling motion as the balls already on the board. */
+.animals__ball--spawning {
+    animation: animals-spawn var(--spawn-ms) cubic-bezier(0.45, 0, 0.9, 0.55) backwards;
+}
+
+@keyframes animals-spawn {
+    from {
+        translate: 0 calc(var(--spawn-rows) * var(--cell) * -1);
+    }
+
+    to {
+        translate: 0 0;
+    }
+}
+
+/* Time's up: the board stays visible behind the result, but can't be played. */
+.animals__board--finished .animals__ball {
+    pointer-events: none;
+}
+
+.animals__board--finished {
+    filter: saturate(0.6);
+    transition: filter 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animals__ball,
+    .animals__ball img {
+        transition-duration: 0ms;
+    }
+
+    .animals__ball--entering,
+    .animals__ball--spawning,
+    .animals__timer--low strong {
+        animation: none;
+    }
+}
+
+/* =========================
+   Modals (same look as Solitaire and Spider)
+   ========================= */
+
+.animals__backdrop {
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 1000;
+
+    padding: 20px;
+
+    box-sizing: border-box;
+
+    background: rgba(8, 6, 13, 0.55);
+
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.animals__modal {
+    width: min(100%, 550px);
+
+    max-height: calc(100dvh - 40px);
+
+    padding: 36px 32px 32px;
+
+    box-sizing: border-box;
+
+    overflow-y: auto;
+
+    background: var(--bg);
+
+    border: 1px solid var(--accent-border);
+    border-radius: 18px;
+
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.2),
+        0 0 0 1px var(--accent-bg);
+
+    text-align: center;
+}
+
+.animals__modal h2 {
+    margin: 0 0 24px;
+
+    color: var(--text-h);
+
+    font-size: 32px;
+    line-height: 1.2;
+    font-weight: 600;
+}
+
+.animals__modal-actions {
+    display: flex;
+    justify-content: center;
+
+    gap: 12px;
+}
+
+.animals__modal-actions button {
+    min-height: 42px;
+
+    padding: 10px 18px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: var(--bg);
+    color: var(--text-h);
+
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        transform 0.15s ease;
+}
+
+.animals__modal-actions button:hover {
+    background: var(--accent-bg);
+    border-color: var(--accent-border);
+    color: var(--accent);
+}
+
+.animals__modal-actions button:active {
+    transform: translateY(1px);
+}
+
+.animals__modal-actions button:last-child {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+
+.animals__modal-actions button:last-child:hover {
+    filter: brightness(1.08);
+}
+
+/* Result screen */
+
+.animals__result-stats {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: min(100%, 240px);
+    gap: 12px;
+
+    margin: 0 auto 18px;
+}
+
+.animals__result-stat {
+    padding: 16px 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.animals__result-stat dt {
+    color: var(--text);
+    font-size: 14px;
+}
+
+.animals__result-stat dd {
+    margin: 4px 0 0;
+
+    color: var(--text-h);
+
+    font-size: 30px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.animals__result-stat dd small {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.animals__result-note {
+    margin: 0 0 22px;
+
+    color: var(--text);
+}
+
+.animals__result-note--record {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* Difficulty */
+
+.animals__difficulty-modal {
+    width: min(100%, 650px);
+}
+
+.animals__difficulty-options {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+}
+
+.animals__difficulty-option {
+    flex: 1;
+    min-width: 0;
+    padding: 18px 14px 16px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    background: var(--bg);
+    color: var(--text-h);
+
+    font: inherit;
+    cursor: pointer;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.animals__difficulty-option:hover {
+    background: var(--accent-bg);
+    border-color: var(--accent-border);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.animals__difficulty-option:active {
+    transform: translateY(0);
+}
+
+.animals__difficulty-option > span {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.animals__difficulty-option > small {
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+.animals__difficulty-faces {
+    position: relative;
+    width: 110px;
+    height: 100px;
+    margin-bottom: 4px;
+}
+
+.animals__difficulty-faces img {
+    position: absolute;
+    width: 62px;
+    height: 62px;
+    left: 50%;
+    top: 50%;
+    transform: translate(calc(-50% + var(--face-offset) * 26px), -50%);
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.2));
+}
+
+@media (max-width: 700px) {
+    .animals__stats {
+        gap: 18px;
+        font-size: 14px;
+    }
+
+    .animals__modal {
+        width: min(100%, 380px);
+        padding: 28px 22px 22px;
+        border-radius: 16px;
+    }
+
+    .animals__modal h2 {
+        font-size: 26px;
+        margin-bottom: 20px;
+    }
+
+    .animals__modal-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .animals__modal-actions button {
+        width: 100%;
+    }
+
+    .animals__difficulty-options {
+        gap: 10px;
+    }
+
+    .animals__difficulty-option {
+        padding: 14px 8px;
+    }
+
+    .animals__difficulty-faces {
+        width: 80px;
+        height: 80px;
+    }
+
+    .animals__difficulty-faces img {
+        width: 48px;
+        height: 48px;
+        transform: translate(calc(-50% + var(--face-offset) * 18px), -50%);
+    }
+}

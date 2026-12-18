@@ -25,7 +25,7 @@
     width: min(100%, 900px);
 
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 
     gap: 24px;
 }
@@ -166,6 +166,51 @@
 .main-menu__game-card--spider:hover
 .main-menu__game-image--spider img {
     transform: scale(1.08) rotate(-3deg);
+}
+
+/* Animal Match: a small cluster of animal faces */
+
+.main-menu__game-image--animals {
+    display: grid;
+    grid-template-columns: repeat(3, 76px);
+    grid-template-rows: repeat(2, 76px);
+    align-content: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.main-menu__animal {
+    width: 76px;
+    height: 76px;
+
+    user-select: none;
+    pointer-events: none;
+
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.18));
+
+    transition: transform 0.25s ease;
+}
+
+.main-menu__animal:nth-child(4) {
+    grid-column: 1 / span 1;
+    transform: translateX(41px);
+}
+
+.main-menu__animal:nth-child(5) {
+    transform: translateX(41px);
+}
+
+.main-menu__game-card--animals:hover .main-menu__animal:nth-child(odd) {
+    transform: translateY(-6px) rotate(-6deg);
+}
+
+.main-menu__game-card--animals:hover .main-menu__animal:nth-child(even) {
+    transform: translateY(4px) rotate(6deg);
+}
+
+.main-menu__game-card--animals:hover .main-menu__animal:nth-child(4),
+.main-menu__game-card--animals:hover .main-menu__animal:nth-child(5) {
+    transform: translate(41px, -4px) rotate(5deg);
 }
 
 /* Title */

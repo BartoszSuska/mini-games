@@ -71,6 +71,7 @@ function TopRow({
                                 card={card}
                                 className="solitaire__waste-card"
                                 draggable={isTopWasteCard}
+                                enterFrom={stockRef}
                                 invalid={invalidCardId===card.id}
                                 onClick={
                                     isTopWasteCard

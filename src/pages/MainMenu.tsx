@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../LanguageContext";
-import { createDeck } from "@/games/solitaire/deck";
 import "../MainMenu.css";
 
 function MainMenu() {
@@ -50,6 +49,26 @@ function MainMenu() {
 
                     <span className="main-menu__game-title">
                         {t.games.spider}
+                    </span>
+                </button>
+
+                <button
+                    className="main-menu__game-card main-menu__game-card--animals"
+                    onClick={() => navigate("/animals")}
+                >
+                    <div className="main-menu__game-image main-menu__game-image--animals">
+                        {["panda", "giraffe", "slice09_09", "slice08_08", "parrot"].map((name) => (
+                            <img
+                                key={name}
+                                className="main-menu__animal"
+                                src={`/mini-games/animals/${name}.png`}
+                                alt=""
+                            />
+                        ))}
+                    </div>
+
+                    <span className="main-menu__game-title">
+                        {t.games.animals}
                     </span>
                 </button>
             </div>

@@ -2,9 +2,8 @@ import { useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react"
 import type {GameState, Difficulty} from "../games/solitaire/types"
 import type {Card as CardType} from "../games/common/typesUtils"
-import { createDeck} from "../games/solitaire/deck"
-import { shuffleDeck } from "@/games/common/deckUtils";
-import { dealGame, drawFromStock, recycleWaste, moveCardToFoundation, getFoundationIndex, moveCardToTableau } from "../games/solitaire/game"
+import { dealSeededGame, pickWinnableSeed } from "../games/solitaire/deals"
+import { drawFromStock, recycleWaste, moveCardToFoundation, getFoundationIndex, moveCardToTableau } from "../games/solitaire/game"
 import Tableau from "../games/solitaire/components/Tableau"
 import "../games/solitaire/solitaire.css"
 import useSolitaireLayout from "../games/solitaire/hooks/useSolitaireLayout"
@@ -13,6 +12,8 @@ import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 import VictoryModal from "../games/solitaire/components/VictoryModal";
 import { LanguageProvider, useLanguage } from "@/LanguageContext";
 import DifficultyModal from "@/games/solitaire/components/DifficultyModal";
+import { captureDragOverlayPositions, forgetCardPositions, resetCardPositions } from "@/games/common/cardMotion";
+import { getDealDuration } from "@/games/common/hooks/useCardDealAnimation";
 
 function Solitaire() {
   const navigate = useNavigate();
@@ -23,10 +24,10 @@ function Solitaire() {
   const [isDealing, setIsDealing] = useState(false);
   const [dealId, setDealId] = useState(0);
   const stockRef = useRef<HTMLDivElement | null>(null);
+  const lastSeedRef = useRef<number | undefined>(undefined);
   const [showDifficultyModal, setShowDifficultyModal] = useState(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [invalidCardId, setInvalidCardId] = useState<string | null>(null)
-  const DROP_ANIMATION_DURATION = 250
 
   useEffect(() => {
     setShowDifficultyModal(true)
@@ -37,23 +38,15 @@ function Solitaire() {
           return;
       }
 
-      const dealCardCount =
-          gameState?.tableau.reduce(
-              (total, column) => total + column.length,
-              0
-          ) ?? 0;
-
-      const dealDuration =
-          450 + Math.max(0, dealCardCount - 1) * 55;
-
+      // Every new deal puts 28 cards on the tableau.
       const timeout = setTimeout(() => {
           setIsDealing(false);
-      }, dealDuration + 100);
+      }, getDealDuration(28) + 100);
 
       return () => {
           clearTimeout(timeout);
       };
-  }, [isDealing, gameState]);  
+  }, [isDealing, dealId]);  
 
   const {
     boardRef,
@@ -72,11 +65,13 @@ function Solitaire() {
   }
 
   function startNewGame(difficulty: Difficulty) {
-    const newDeck = createDeck();
+    // Every deal comes from a list of deals the solver has proven winnable.
+    const seed = pickWinnableSeed(difficulty, lastSeedRef.current)
+    lastSeedRef.current = seed
 
-    const shuffledDeck = shuffleDeck(newDeck)
+    const newGame = dealSeededGame(seed, difficulty)
 
-    const newGame = dealGame(shuffledDeck, difficulty)
+    resetCardPositions()
 
     setGameState(newGame)
     setDealId((id) => id + 1);
@@ -94,6 +89,8 @@ function Solitaire() {
       return
     }
 
+    // Recycled cards go back into the stock and fly out of it again when drawn.
+    forgetCardPositions(gameState.waste.map((card) => card.id))
     setGameState(recycleWaste(gameState))
   }
 
@@ -187,6 +184,7 @@ function Solitaire() {
       return (
         <img
           className="solitaire__drag-overlay-card"
+          data-overlay-card-id={wasteCard.id}
           src={wasteCard.image}
           alt={`${wasteCard.value} ${wasteCard.suit}`}
           draggable={false}
@@ -211,6 +209,7 @@ function Solitaire() {
       return (
         <img
           className="solitaire__drag-overlay-card"
+          data-overlay-card-id={foundationCard.id}
           src={foundationCard.image}
           alt={`${foundationCard.value} ${foundationCard.suit}`}
           draggable={false}
@@ -264,6 +263,7 @@ function Solitaire() {
           <img
             key={card.id}
             className="solitaire__drag-overlay-card"
+            data-overlay-card-id={card.id}
             src={card.image}
             alt={`${card.value} ${card.suit}`}
             draggable={false}
@@ -319,9 +319,9 @@ function Solitaire() {
               setActiveDragId(String(source.id))
             }}
             onDragEnd={(event) => {
-                setTimeout(() => {
-                  setActiveDragId(null);
-                }, DROP_ANIMATION_DURATION)
+              // The dropped cards glide from where they were released (see cardMotion.ts).
+              captureDragOverlayPositions()
+              setActiveDragId(null)
               const source = event.operation.source;
               const target = event.operation.target;
 
@@ -378,7 +378,6 @@ function Solitaire() {
 
               //Drop on foundation
               if (targetId.startsWith("foundation-")) {
-                console.log(targetId)
                 const foundationIndex = Number(
                   String(target.id).replace("foundation-", "")
                 )
@@ -397,7 +396,6 @@ function Solitaire() {
 
               //Drop on tableau
               if(targetId.startsWith("tableau-")) {
-                console.log(targetId)
 
                 const targetColumnIndex = Number(
                   targetId.replace("tableau-", "")
@@ -431,6 +429,7 @@ function Solitaire() {
 
             {/* Tableau */}
             <Tableau
+              key={dealId}
               tableau={gameState.tableau}
               cardHeight={cardHeight}
               availableHeight={tableauHeight}
@@ -442,9 +441,10 @@ function Solitaire() {
               dealId={dealId}
             />
 
-            <DragOverlay>
+            <DragOverlay dropAnimation={null}>
               {(source) => {
-                if(!gameState) {
+                // Only while a drag is active: the overlay must be empty the moment the card is dropped.
+                if(!gameState || !activeDragId) {
                   return null
                 }
 

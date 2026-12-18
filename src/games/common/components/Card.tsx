@@ -1,8 +1,9 @@
-import type { CSSProperties } from "react";
+import { useCallback, useRef, type CSSProperties, type RefObject } from "react";
 import type { Card as CardType } from "@/games/common/typesUtils";
 import { useDraggable } from "@dnd-kit/react";
 import FlippableCard from "./FlippableCard";
-import useCardDealAnimation from "../hooks/useCardDealAnimation";
+import useCardDealAnimation, { DEAL_FLIGHT_MS, DEAL_STAGGER_MS } from "../hooks/useCardDealAnimation";
+import { useCardMotion } from "../cardMotion";
 
 type CardProps = {
     card: CardType;
@@ -14,10 +15,15 @@ type CardProps = {
 
     dealAnimation?: {
         enabled: boolean;
-        originRef: React.RefObject<HTMLDivElement | null>;
+        originRef: RefObject<HTMLDivElement | null>;
         index: number;
         dealId: number;
+        layoutKey?: string;
     };
+
+    // Where this card flies in from the first time it appears (e.g. drawn or dealt from the stock).
+    enterFrom?: RefObject<HTMLElement | null>;
+    enterDelay?: number;
 };
 
 function Card({
@@ -28,8 +34,10 @@ function Card({
     draggable = true,
     invalid = false,
     dealAnimation,
+    enterFrom,
+    enterDelay,
 }: CardProps) {
-    const { ref, isDragging } = useDraggable({
+    const { ref: draggableRef, isDragging } = useDraggable({
         id: `card-${card.id}`,
         disabled: !card.faceUp || !draggable,
         data: {
@@ -37,34 +45,43 @@ function Card({
         },
     });
 
-    const {
-        cardRef,
-        animationStyle,
-    } = useCardDealAnimation({
-        enabled: dealAnimation?.enabled ?? false,
+    const elementRef = useRef<HTMLDivElement | null>(null);
+    const setElement = useCallback(
+        (element: HTMLDivElement | null) => {
+            elementRef.current = element;
+            draggableRef(element);
+        },
+        [draggableRef],
+    );
+
+    const isDealing = dealAnimation?.enabled ?? false;
+
+    const { cardRef } = useCardDealAnimation({
+        enabled: isDealing,
         originRef:
           dealAnimation?.originRef ?? { current: null },
         index:
           dealAnimation?.index ?? 0,
         dealId:
           dealAnimation?.dealId ?? 0,
+        layoutKey: dealAnimation?.layoutKey,
     });
 
-    const isDealing = dealAnimation?.enabled ?? false;
-    const revealDelay = isDealing 
-      ? 450 + (dealAnimation?.index ?? 0) * 55
-      : 0;
+    useCardMotion(elementRef, card.id, {
+        disabled: isDealing,
+        enterFrom,
+        enterDelay,
+    });
 
-    const displayCard = isDealing
-    ? {
-        ...card,
-        faceUp: false,
-    }
-    : card;
+    // While dealing, a face-up card turns over as it lands, not before.
+    const revealDelay = isDealing
+      ? DEAL_FLIGHT_MS + (dealAnimation?.index ?? 0) * DEAL_STAGGER_MS
+      : 0;
 
     return (
         <div
-            ref={ref}
+            ref={setElement}
+            data-card-id={card.id}
             className={`solitaire__card ${
                 invalid
                     ? "solitaire__card--invalid-move"
@@ -79,14 +96,10 @@ function Card({
                       width: "100%",
                       height: "100%",
                       opacity: isDragging ? 0 : 1,
-                      willChange: isDealing
-                          ? "transform"
-                          : undefined,
                   }}
               >
-                <FlippableCard 
-                  card={displayCard} 
-                  forceFaceDown={isDealing}
+                <FlippableCard
+                  card={card}
                   revealDelay={revealDelay}
                 />
             </div>

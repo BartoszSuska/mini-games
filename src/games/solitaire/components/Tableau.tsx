@@ -101,6 +101,7 @@ function TableauColumn({
                   originRef: stockRef,
                   index: dealIndexStart + cardIndex,
                   dealId,
+                  layoutKey: `${cardHeight}:${availableHeight}`,
               }}              
               onClick={
                 isTopCard

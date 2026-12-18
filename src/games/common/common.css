@@ -84,3 +84,17 @@
 .flippable-card__face--front {
     transform: rotateY(180deg);
 }
+/* The dnd-kit drag overlay is only shown while it is pinned to the pointer
+   (data-dnd-dragging). On the frame before a drag is picked up and the frame
+   after a drop it would otherwise sit in normal page flow under the tableau
+   and flash at the bottom of the screen. */
+[data-dnd-overlay] {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+[data-dnd-overlay]:not([data-dnd-dragging]) {
+    visibility: hidden;
+}

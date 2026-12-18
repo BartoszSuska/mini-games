@@ -1,17 +1,18 @@
 import { useState, useEffect, useRef} from 'react'
 import { LanguageProvider, useLanguage } from '@/LanguageContext'
 import { useNavigate } from "react-router-dom";
-import { createSpiderDeck } from '@/games/spider/deck';
-import { dealFromStock, dealSpiderGame, moveSequenceToTableau, canPlaceSequenceOnTableau, canMoveFromTableau } from '@/games/spider/game';
+import { dealSeededSpiderGame, pickWinnableSpiderSeed } from '@/games/spider/deals';
+import { dealFromStock, moveSequenceToTableau, canPlaceSequenceOnTableau, canMoveFromTableau } from '@/games/spider/game';
 import SpiderTableau from '@/games/spider/components/SpiderTableau';
 import useSpiderLayout from '@/games/spider/hooks/useSpiderLayout';
 import type { SpiderDifficulty, SpiderGameState } from '@/games/spider/types';
-import { shuffleDeck } from '@/games/common/deckUtils';
 import SpiderTopRow from '@/games/spider/components/SpiderTopRow';
 import "@/games/spider/spider.css"
 import { DragDropProvider, DragOverlay } from '@dnd-kit/react';
 import DifficultyModal from '@/games/spider/components/SpiderDifficultyModal';
 import SpiderVictoryModal from '@/games/spider/components/SpiderVictoryModal'
+import { captureDragOverlayPositions, resetCardPositions } from '@/games/common/cardMotion';
+import { getDealDuration } from '@/games/common/hooks/useCardDealAnimation';
 
 function Spider() {
     const navigate = useNavigate();
@@ -22,8 +23,8 @@ function Spider() {
     const [dealId, setDealId] = useState(0);
 
     const stockRef = useRef<HTMLDivElement | null>(null);
+    const lastSeedRef = useRef<number | undefined>(undefined);
     const [activeDragId, setActiveDragId] = useState<string | null>(null);
-    const DROP_ANIMATION_DURATION = 250;
 
     const [invalidCardIds, setInvalidCardIds] = useState<string[]>([])
 
@@ -45,23 +46,15 @@ function Spider() {
             return;
         }
 
-        const dealCardCount =
-            gameState?.tableau.reduce(
-                (total, column) => total + column.length,
-                0
-            ) ?? 0;
-
-        const dealDuration =
-            450 + Math.max(0, dealCardCount - 1) * 55;
-
+        // Every new deal puts 54 cards on the tableau.
         const timeout = setTimeout(() => {
             setIsDealing(false);
-        }, dealDuration + 100);
+        }, getDealDuration(54) + 100);
 
         return () => {
             clearTimeout(timeout);
         };
-    }, [isDealing, gameState]);
+    }, [isDealing, dealId]);
 
     function showDifficultySetting(){
         setShowDifficultyModal(true)
@@ -70,14 +63,13 @@ function Spider() {
     function startNewGame(
         selectedDifficulty: SpiderDifficulty
     ) {
-        const newDeck = createSpiderDeck(selectedDifficulty);
+        // Every deal comes from a list of deals the solver has proven winnable.
+        const seed = pickWinnableSpiderSeed(selectedDifficulty, lastSeedRef.current);
+        lastSeedRef.current = seed;
 
-        const shuffledDeck = shuffleDeck(newDeck);
+        const newGame = dealSeededSpiderGame(seed, selectedDifficulty);
 
-        const newGame = dealSpiderGame(
-            shuffledDeck,
-            selectedDifficulty,
-        );
+        resetCardPositions();
 
         setGameState(newGame);
         setDealId((id) => id + 1);
@@ -151,6 +143,7 @@ function Spider() {
                     <img
                         key={card.id}
                         className='spider__drag-overlay-card'
+                        data-overlay-card-id={card.id}
                         src={card.image}
                         alt={`${card.value} ${card.suit}`}
                         draggable={false}
@@ -213,9 +206,9 @@ function Spider() {
                         }}
 
                         onDragEnd={(event) => {
-                            setTimeout(() => {
-                                setActiveDragId(null);
-                            }, DROP_ANIMATION_DURATION);
+                            // The dropped cards glide from where they were released (see cardMotion.ts).
+                            captureDragOverlayPositions();
+                            setActiveDragId(null);
 
                             const source = event.operation.source;
                             const target = event.operation.target;
@@ -316,6 +309,7 @@ function Spider() {
                         />
 
                         <SpiderTableau
+                            key={dealId}
                             tableau={gameState.tableau}
                             cardWidth={cardWidth}
                             cardHeight={cardHeight}
@@ -328,9 +322,10 @@ function Spider() {
                             dealId={dealId}
                         />
 
-                        <DragOverlay>
+                        <DragOverlay dropAnimation={null}>
                             {(source) => {
-                                if(!gameState){
+                                // Only while a drag is active: the overlay must be empty the moment the card is dropped.
+                                if(!gameState || !activeDragId){
                                     return null
                                 }
 

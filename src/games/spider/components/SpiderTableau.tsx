@@ -98,12 +98,15 @@ function SpiderTableauColumn({
                         card={card}
                         className="spider__tableau-card"
                         draggable={canDrag}
+                        enterFrom={stockRef}
+                        enterDelay={columnIndex * 45}
                         invalid={invalidCardIds.includes(card.id)}
                         dealAnimation={{
                             enabled: isDealing,
                             originRef: stockRef,
                             index: dealIndexStart + cardIndex,
                             dealId,
+                            layoutKey: `${cardHeight}:${tableauHeight}`,
                         }}
                         style={
                             {

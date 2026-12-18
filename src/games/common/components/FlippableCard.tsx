@@ -5,43 +5,32 @@ import type { Card as CardType } from "@/games/common/typesUtils";
 type FlippableCardProps = {
     card: CardType;
     style?: CSSProperties;
-    forceFaceDown?: boolean;
+    // Keep a face-up card showing its back for this long first (used while it is dealt).
     revealDelay?: number;
 };
 
 function FlippableCard({
     card,
     style,
-    forceFaceDown = false,
     revealDelay = 0,
 }: FlippableCardProps) {
-    const [revealed, setRevealed] = useState(
-        !forceFaceDown && card.faceUp
-    );
+    const [delayPassed, setDelayPassed] = useState(revealDelay <= 0);
 
     useEffect(() => {
-        if (forceFaceDown) {
-            setRevealed(false);
-            return;
-        }
-
-        if (!card.faceUp) {
-            setRevealed(false);
+        if (revealDelay <= 0) {
             return;
         }
 
         const timeout = setTimeout(() => {
-            setRevealed(true);
+            setDelayPassed(true);
         }, revealDelay);
 
         return () => {
             clearTimeout(timeout);
         };
-    }, [
-        forceFaceDown,
-        card.faceUp,
-        revealDelay,
-    ]);
+    }, [revealDelay]);
+
+    const revealed = card.faceUp && (revealDelay <= 0 || delayPassed);
 
     return (
         <div
