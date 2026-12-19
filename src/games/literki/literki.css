@@ -1,0 +1,934 @@
+.literki {
+    height: 100dvh;
+    min-height: 0;
+
+    padding: clamp(10px, 2.5vw, 26px);
+
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+/* =========================
+   Header (same look as the other games)
+   ========================= */
+
+.literki__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 10px;
+
+    flex-shrink: 0;
+}
+
+.literki__header h2 {
+    margin: 0;
+}
+
+.literki__back-button,
+.literki__new-game-button,
+.literki__controls button,
+.literki__modal-actions button {
+    padding: 8px 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: var(--bg);
+    color: var(--text-h);
+
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        opacity 0.15s ease,
+        transform 0.15s ease;
+}
+
+.literki__back-button:hover,
+.literki__controls button:hover:not(:disabled),
+.literki__modal-actions button:hover:not(:disabled) {
+    background: var(--accent-bg);
+    border-color: var(--accent-border);
+    color: var(--accent);
+}
+
+.literki__back-button:active,
+.literki__new-game-button:active,
+.literki__controls button:active:not(:disabled),
+.literki__modal-actions button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.literki__new-game-button,
+.literki__controls .literki__play-button,
+.literki__modal-actions button:last-child {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+
+.literki__new-game-button:hover,
+.literki__controls .literki__play-button:hover:not(:disabled),
+.literki__modal-actions button:last-child:hover:not(:disabled) {
+    background: var(--accent);
+    color: white;
+    filter: brightness(1.08);
+}
+
+.literki__controls button:disabled,
+.literki__modal-actions button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* =========================
+   Stats and status line
+   ========================= */
+
+.literki__stats {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+
+    margin-bottom: 10px;
+
+    color: var(--text);
+    font-size: 16px;
+
+    flex-shrink: 0;
+}
+
+.literki__stats strong {
+    color: var(--text-h);
+    font-variant-numeric: tabular-nums;
+}
+
+.literki__status {
+    min-height: 1.5em;
+    margin: 8px 0 6px;
+
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: center;
+
+    flex-shrink: 0;
+}
+
+.literki__status strong {
+    color: var(--text-h);
+}
+
+.literki__status--problem {
+    color: #c2410c;
+}
+
+.literki__words {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 8px;
+}
+
+.literki__word {
+    padding: 1px 8px;
+
+    border-radius: 999px;
+
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.literki__word--ok {
+    background: rgba(22, 163, 74, 0.14);
+    color: #15803d;
+}
+
+.literki__word--bad {
+    background: rgba(220, 38, 38, 0.12);
+    color: #b91c1c;
+}
+
+.literki__move-total {
+    font-size: 16px;
+}
+
+/* =========================
+   Board
+   ========================= */
+
+.literki__area {
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.literki__board {
+    display: grid;
+    grid-template-columns: repeat(var(--size), var(--cell));
+    grid-auto-rows: var(--cell);
+
+    padding: 4px;
+
+    border-radius: 12px;
+
+    background: #b9ab98;
+
+    box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.12),
+        var(--shadow);
+
+    touch-action: none;
+    user-select: none;
+}
+
+.literki__cell {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 1px;
+
+    border-radius: 3px;
+
+    background: #ece4d6;
+
+    cursor: pointer;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+.literki__cell--L2 { background: #b8ddd6; }
+.literki__cell--L3 { background: #5fa8a0; }
+.literki__cell--W2 { background: #f3cf99; }
+.literki__cell--W3 { background: #dc7f62; }
+.literki__cell--start { background: #f3cf99; }
+
+.literki__bonus {
+    color: rgba(40, 30, 20, 0.7);
+
+    font-size: max(8px, calc(var(--cell) * 0.27));
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+
+    pointer-events: none;
+}
+
+.literki__cell--L3 .literki__bonus,
+.literki__cell--W3 .literki__bonus {
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.literki__cell--start .literki__bonus {
+    color: #b45309;
+    font-size: calc(var(--cell) * 0.55);
+}
+
+.literki__cell--drop {
+    box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* Tiles from the last move glow for a moment. */
+.literki__cell--last .literki__tile--fixed {
+    animation: literki-last 1.6s ease-out;
+}
+
+@keyframes literki-last {
+    0%, 30% {
+        filter: drop-shadow(0 0 4px var(--accent)) brightness(1.08);
+    }
+
+    100% {
+        filter: none;
+    }
+}
+
+.literki__board--finished {
+    filter: saturate(0.7);
+}
+
+/* =========================
+   Tiles
+   ========================= */
+
+.literki__tile {
+    position: relative;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 0;
+    border: 0;
+    background: none;
+
+    cursor: grab;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+.literki__tile--fixed {
+    cursor: default;
+}
+
+.literki__tile-face {
+    position: relative;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+}
+
+.literki__tile-face img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    border-radius: 8%;
+
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* A blank tile: the chosen letter drawn in the dark square, in the same white as the tiles. */
+.literki__blank-letter {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #fff;
+
+    font-family: Arial, "Helvetica Neue", sans-serif;
+    font-weight: 700;
+    font-size: 52cqw;
+    line-height: 1;
+
+    text-shadow: 0 -0.04em 0 rgba(0, 0, 0, 0.25);
+
+    pointer-events: none;
+}
+
+.literki__tile-face--blank {
+    container-type: inline-size;
+}
+
+.literki__tile--pending {
+    filter: drop-shadow(0 0 0 transparent);
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+    border-radius: 3px;
+}
+
+.literki__tile--pending-ok {
+    outline-color: #16a34a;
+}
+
+.literki__tile--pending-bad {
+    outline-color: #dc2626;
+}
+
+.literki__tile--dragging {
+    opacity: 0.25;
+}
+
+.literki__drag-tile {
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.3));
+    transform: rotate(-4deg);
+}
+
+/* =========================
+   Rack
+   ========================= */
+
+.literki__rack-row {
+    display: flex;
+    justify-content: center;
+
+    flex-shrink: 0;
+}
+
+.literki__rack {
+    display: flex;
+    gap: 6px;
+
+    padding: 8px;
+
+    border-radius: 12px;
+
+    background: #8a7b67;
+
+    box-shadow:
+        inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+        var(--shadow);
+
+    touch-action: none;
+}
+
+.literki__rack--drop {
+    box-shadow:
+        inset 0 0 0 2px var(--accent),
+        var(--shadow);
+}
+
+.literki__tile--rack,
+.literki__rack-slot {
+    width: var(--rack-tile);
+    height: var(--rack-tile);
+
+    flex-shrink: 0;
+}
+
+.literki__rack-slot {
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.12);
+}
+
+.literki__tile--rack {
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.literki__tile--rack:hover {
+    transform: translateY(-3px);
+}
+
+.literki__tile--selected,
+.literki__tile--selected:hover {
+    transform: translateY(-7px);
+    filter: drop-shadow(0 0 3px var(--accent)) drop-shadow(0 0 7px var(--accent));
+}
+
+/* =========================
+   Controls
+   ========================= */
+
+.literki__controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-top: 12px;
+
+    flex-shrink: 0;
+}
+
+.literki__controls .literki__play-button {
+    min-width: 110px;
+    font-weight: 600;
+}
+
+.literki__credit {
+    margin: 8px 0 0;
+
+    color: var(--text);
+    font-size: 11px;
+    text-align: center;
+    opacity: 0.7;
+
+    flex-shrink: 0;
+}
+
+/* =========================
+   Modals (same look as the other games)
+   ========================= */
+
+.literki__backdrop {
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 1000;
+
+    padding: 20px;
+
+    box-sizing: border-box;
+
+    background: rgba(8, 6, 13, 0.55);
+
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.literki__modal {
+    width: min(100%, 520px);
+
+    max-height: calc(100dvh - 40px);
+
+    padding: 32px 28px 28px;
+
+    box-sizing: border-box;
+
+    overflow-y: auto;
+
+    background: var(--bg);
+
+    border: 1px solid var(--accent-border);
+    border-radius: 18px;
+
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.2),
+        0 0 0 1px var(--accent-bg);
+
+    text-align: center;
+}
+
+.literki__modal h2 {
+    margin: 0 0 18px;
+
+    color: var(--text-h);
+
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 600;
+}
+
+.literki__modal-text {
+    margin: 0 0 20px;
+    color: var(--text);
+}
+
+.literki__modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.literki__modal-actions button {
+    min-height: 42px;
+    font-size: 15px;
+}
+
+.literki__letter-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+
+    margin-bottom: 20px;
+}
+
+.literki__letter-choice,
+.literki__exchange-tile {
+    aspect-ratio: 1;
+
+    padding: 0;
+    border: 0;
+    background: none;
+
+    cursor: pointer;
+
+    transition: transform 0.12s ease;
+}
+
+.literki__letter-choice:hover {
+    transform: scale(1.08);
+}
+
+.literki__exchange-rack {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    margin-bottom: 22px;
+}
+
+.literki__exchange-tile {
+    width: 52px;
+    height: 52px;
+}
+
+.literki__exchange-tile--chosen {
+    transform: translateY(-6px);
+    filter: drop-shadow(0 0 3px var(--accent)) drop-shadow(0 0 7px var(--accent));
+}
+
+.literki__result-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+
+    width: min(100%, 300px);
+    margin: 0 auto 16px;
+}
+
+.literki__result-stat {
+    padding: 12px 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.literki__result-stat--main {
+    grid-column: 1 / -1;
+}
+
+.literki__result-stat dt {
+    color: var(--text);
+    font-size: 14px;
+}
+
+.literki__result-stat dd {
+    margin: 4px 0 0;
+
+    color: var(--text-h);
+
+    font-size: 24px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.literki__result-stat--main dd {
+    font-size: 34px;
+}
+
+.literki__result-note {
+    margin: 0 0 20px;
+    color: var(--text);
+}
+
+.literki__result-note--record {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* =========================
+   Phones
+   ========================= */
+
+@media (max-width: 700px) {
+    .literki__stats {
+        font-size: 14px;
+        margin-bottom: 6px;
+    }
+
+    .literki__status {
+        font-size: 13px;
+        margin: 6px 0 4px;
+    }
+
+    .literki__controls {
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    .literki__controls button {
+        padding: 7px 10px;
+        font-size: 14px;
+    }
+
+    .literki__rack {
+        padding: 6px;
+    }
+
+    .literki__modal {
+        padding: 24px 18px 20px;
+    }
+
+    .literki__modal h2 {
+        font-size: 22px;
+    }
+
+    .literki__letter-grid {
+        gap: 4px;
+    }
+}
+
+@media (max-width: 500px) {
+    main.literki {
+        padding: 8px 6px;
+    }
+
+    .literki__header {
+        gap: 8px;
+    }
+
+    .literki__header h2 {
+        font-size: 20px;
+    }
+
+    .literki__back-button,
+    .literki__new-game-button {
+        padding: 6px 10px;
+        font-size: 14px;
+    }
+
+    .literki__board {
+        padding: 2px;
+        border-radius: 8px;
+    }
+
+    .literki__cell {
+        margin: 0.5px;
+        border-radius: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .literki__cell--last .literki__tile--fixed {
+        animation: none;
+    }
+}
+
+/* =========================
+   You against the computer
+   ========================= */
+
+.literki__header-spacer {
+    width: 1px;
+}
+
+.literki__player {
+    padding: 1px 10px;
+
+    border-radius: 999px;
+
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Whose turn it is. */
+.literki__player--active {
+    background: var(--accent-bg);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+
+.literki__player--active strong {
+    color: var(--accent);
+}
+
+.literki__thinking::after {
+    content: "";
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-left: 8px;
+    vertical-align: -0.1em;
+
+    border: 2px solid var(--accent-border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+
+    animation: literki-spin 0.8s linear infinite;
+}
+
+@keyframes literki-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.literki__inline-button {
+    padding: 2px 10px;
+
+    border: 1px solid currentColor;
+    border-radius: 6px;
+
+    background: none;
+    color: inherit;
+
+    font: inherit;
+    cursor: pointer;
+}
+
+/* While the computer moves, your tiles wait. */
+.literki__rack-row--waiting .literki__rack {
+    filter: saturate(0.6) brightness(0.92);
+}
+
+.literki__rack-row--waiting .literki__tile--rack {
+    cursor: default;
+}
+
+/* The computer's last word glows in a different colour from yours. */
+.literki__cell--last-ai .literki__tile--fixed {
+    animation-name: literki-last-ai;
+    animation-duration: 2.4s;
+}
+
+@keyframes literki-last-ai {
+    0%, 40% {
+        filter: drop-shadow(0 0 5px #f59e0b) brightness(1.1);
+    }
+
+    100% {
+        filter: none;
+    }
+}
+
+.literki__cell--last-ai::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.85);
+
+    pointer-events: none;
+}
+
+/* Level picker */
+
+.literki__level-modal {
+    width: min(100%, 640px);
+}
+
+.literki__level-options {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+}
+
+.literki__level-option {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    padding: 18px 12px 16px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    background: var(--bg);
+    color: var(--text-h);
+
+    font: inherit;
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.literki__level-option:hover {
+    background: var(--accent-bg);
+    border-color: var(--accent-border);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.literki__level-tiles {
+    display: flex;
+    justify-content: center;
+    gap: 3px;
+
+    height: 52px;
+    margin-bottom: 2px;
+}
+
+.literki__level-tile {
+    width: 46px;
+    height: 46px;
+
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.2));
+}
+
+.literki__level-option:hover .literki__level-tile:nth-child(odd) {
+    transform: rotate(-5deg);
+}
+
+.literki__level-option:hover .literki__level-tile:nth-child(even) {
+    transform: rotate(5deg);
+}
+
+.literki__level-name {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.literki__level-option small {
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+.literki__modal-actions--single {
+    margin-top: 18px;
+}
+
+.literki__modal-actions--single button:last-child {
+    background: var(--bg);
+    border-color: var(--border);
+    color: var(--text-h);
+}
+
+/* Result */
+
+.literki__result-stat--winner {
+    border-color: var(--accent-border);
+    background: var(--accent-bg);
+}
+
+.literki__result-stat dd small {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 12px;
+    font-weight: 500;
+}
+
+@media (max-width: 700px) {
+    .literki__level-options {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .literki__level-option {
+        padding: 12px;
+    }
+
+    .literki__level-tiles {
+        height: 40px;
+    }
+
+    .literki__level-tile {
+        width: 36px;
+        height: 36px;
+    }
+
+    .literki__stats {
+        gap: 4px 8px;
+    }
+
+    .literki__player {
+        padding: 1px 6px;
+    }
+}

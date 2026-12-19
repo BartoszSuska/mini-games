@@ -213,6 +213,39 @@
     transform: translate(41px, -4px) rotate(5deg);
 }
 
+/* Literki: a small crossword of letter tiles */
+
+.main-menu__game-image--literki {
+    display: grid;
+    grid-template-columns: repeat(4, 48px);
+    grid-template-rows: repeat(4, 48px);
+    align-content: center;
+    justify-content: center;
+    gap: 3px;
+}
+
+.main-menu__letter {
+    width: 48px;
+    height: 48px;
+
+    border-radius: 4px;
+
+    user-select: none;
+    pointer-events: none;
+
+    filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.2));
+
+    transition: transform 0.25s ease;
+}
+
+.main-menu__game-card--literki:hover .main-menu__letter:nth-child(odd) {
+    transform: translateY(-4px) rotate(-4deg);
+}
+
+.main-menu__game-card--literki:hover .main-menu__letter:nth-child(even) {
+    transform: translateY(3px) rotate(4deg);
+}
+
 /* Title */
 
 .main-menu__game-title {

@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Connect, type Plugin } from 'vite'
+import fs from 'fs'
 import path from 'path'
 
 const BASE = '/mini-games/'
@@ -30,9 +31,23 @@ function redirectBaseWithoutSlash(): Plugin {
   }
 }
 
+// GitHub Pages has no file for app routes like /mini-games/literki, so refreshing such a
+// page gave its 404. Pages serves 404.html for any missing path: make it a copy of the app's
+// index.html, and the router then opens the page from the address.
+function spaFallback404(): Plugin {
+  return {
+    name: 'spa-fallback-404',
+    apply: 'build',
+    writeBundle(options) {
+      const outDir = options.dir ?? path.resolve(__dirname, 'dist')
+      fs.copyFileSync(path.join(outDir, 'index.html'), path.join(outDir, '404.html'))
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), redirectBaseWithoutSlash()],
+  plugins: [react(), redirectBaseWithoutSlash(), spaFallback404()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

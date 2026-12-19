@@ -2,6 +2,17 @@ import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../LanguageContext";
 import "../MainMenu.css";
 
+// A tiny crossword for the Literki card: DZIK across, LITR down, sharing the I.
+const LITERKI_TILES = [
+    { file: "D", row: 2, column: 1 },
+    { file: "Z", row: 2, column: 2 },
+    { file: "I", row: 2, column: 3 },
+    { file: "K", row: 2, column: 4 },
+    { file: "L", row: 1, column: 3 },
+    { file: "T", row: 3, column: 3 },
+    { file: "R", row: 4, column: 3 },
+];
+
 function MainMenu() {
     const navigate = useNavigate();
     const { t } = useLanguage();
@@ -69,6 +80,26 @@ function MainMenu() {
 
                     <span className="main-menu__game-title">
                         {t.games.animals}
+                    </span>
+                </button>
+                <button
+                    className="main-menu__game-card main-menu__game-card--literki"
+                    onClick={() => navigate("/literki")}
+                >
+                    <div className="main-menu__game-image main-menu__game-image--literki">
+                        {LITERKI_TILES.map(({ file, row, column }) => (
+                            <img
+                                key={`${row}-${column}`}
+                                className="main-menu__letter"
+                                src={`/mini-games/letters/letter_${file}.png`}
+                                style={{ gridRow: row, gridColumn: column }}
+                                alt=""
+                            />
+                        ))}
+                    </div>
+
+                    <span className="main-menu__game-title">
+                        {t.games.literki}
                     </span>
                 </button>
             </div>
