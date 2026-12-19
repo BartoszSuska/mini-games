@@ -21,6 +21,30 @@
     text-align: center;
 }
 
+.main-menu__ranking-button {
+    margin: -24px 0 28px;
+    padding: 9px 20px;
+
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+
+    background: var(--accent-bg);
+    color: var(--accent);
+
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.main-menu__ranking-button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
 .main-menu__grid {
     width: min(100%, 900px);
 

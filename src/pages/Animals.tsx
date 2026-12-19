@@ -289,6 +289,7 @@ function Animals() {
             {finished && (
                 <AnimalsResultModal
                     score={game.score}
+                    duration={game.duration}
                     bestScore={isNewRecord ? game.score : previousBest}
                     isNewRecord={isNewRecord}
                     onNewGame={() => setShowTimePicker(true)}

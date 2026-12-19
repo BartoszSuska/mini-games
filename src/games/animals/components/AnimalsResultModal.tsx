@@ -1,8 +1,11 @@
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/LanguageContext";
+import ScoreSubmit from "@/scoreboard/ScoreSubmit";
+import type { AnimalsDuration } from "../types";
 
 type AnimalsResultModalProps = {
     score: number;
+    duration: AnimalsDuration;
     bestScore: number | null;
     isNewRecord: boolean;
     onNewGame: () => void;
@@ -10,6 +13,7 @@ type AnimalsResultModalProps = {
 
 function AnimalsResultModal({
     score,
+    duration,
     bestScore,
     isNewRecord,
     onNewGame,
@@ -36,6 +40,8 @@ function AnimalsResultModal({
                         {t.animals.best}: {bestScore}
                     </p>
                 ) : null}
+
+                <ScoreSubmit game="animals" variant={String(duration)} value={score} />
 
                 <div className="animals__modal-actions">
                     <button onClick={() => navigate("/")}>

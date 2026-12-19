@@ -1,0 +1,450 @@
+/* =========================
+   "Send to ranking" on result screens
+   ========================= */
+
+.score-submit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+
+    margin: 0 auto 20px;
+    padding: 14px;
+
+    width: min(100%, 380px);
+    box-sizing: border-box;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.score-submit__row {
+    display: flex;
+    gap: 8px;
+
+    width: 100%;
+}
+
+.score-submit__input {
+    flex: 1;
+    min-width: 0;
+
+    padding: 9px 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: var(--bg);
+    color: var(--text-h);
+
+    font: inherit;
+    font-size: 15px;
+}
+
+.score-submit__input:focus {
+    outline: 2px solid var(--accent-border);
+    outline-offset: 1px;
+}
+
+.score-submit__send {
+    flex-shrink: 0;
+
+    padding: 9px 14px;
+
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+
+    background: var(--accent);
+    color: white;
+
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.score-submit__send:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.score-submit__message {
+    min-height: 1.3em;
+    margin: 2px 0 0;
+
+    color: var(--text);
+    font-size: 12px;
+}
+
+.score-submit__message--error {
+    color: #dc2626;
+}
+
+.score-submit--sent p {
+    margin: 0;
+    color: var(--text-h);
+    font-size: 16px;
+}
+
+.score-submit--sent strong {
+    color: var(--accent);
+    font-size: 20px;
+}
+
+.score-submit__link {
+    padding: 2px 6px;
+
+    border: 0;
+    background: none;
+    color: var(--accent);
+
+    font: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    cursor: pointer;
+}
+
+/* Time and moves on the card games' victory screens. */
+.victory-stats {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+
+    margin: -6px 0 18px;
+
+    color: var(--text);
+    font-size: 16px;
+}
+
+.victory-stats strong {
+    color: var(--text-h);
+    font-variant-numeric: tabular-nums;
+}
+
+/* =========================
+   Ranking page
+   ========================= */
+
+.ranking {
+    min-height: 100dvh;
+    box-sizing: border-box;
+
+    padding: clamp(14px, 3vw, 30px);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ranking__header {
+    width: min(100%, 760px);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 18px;
+}
+
+.ranking__header h2 {
+    margin: 0;
+}
+
+.ranking__header button {
+    padding: 8px 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: var(--bg);
+    color: var(--text-h);
+
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+.ranking__header button:hover {
+    background: var(--accent-bg);
+    border-color: var(--accent-border);
+    color: var(--accent);
+}
+
+.ranking__header-spacer {
+    width: 120px;
+}
+
+.ranking__tabs,
+.ranking__variants {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+
+    width: min(100%, 760px);
+    margin-bottom: 12px;
+}
+
+.ranking__tab,
+.ranking__variant {
+    padding: 8px 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 999px;
+
+    background: var(--bg);
+    color: var(--text-h);
+
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ranking__variant {
+    padding: 5px 12px;
+    font-size: 14px;
+}
+
+.ranking__tab:hover,
+.ranking__variant:hover {
+    border-color: var(--accent-border);
+    color: var(--accent);
+}
+
+.ranking__tab--active,
+.ranking__tab--active:hover,
+.ranking__variant--active,
+.ranking__variant--active:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+
+.ranking__card {
+    width: min(100%, 760px);
+    box-sizing: border-box;
+
+    margin-top: 6px;
+    padding: 8px;
+
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    box-shadow: var(--shadow);
+}
+
+.ranking__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.ranking__table th {
+    padding: 10px 10px 8px;
+
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+}
+
+.ranking__table td {
+    padding: 10px;
+
+    text-align: left;
+
+    border-top: 1px solid var(--border);
+
+    color: var(--text-h);
+    font-size: 15px;
+}
+
+.ranking__table .ranking__number {
+    text-align: right;
+}
+
+.ranking__table .ranking__date {
+    padding-left: 18px;
+}
+
+.ranking__place {
+    width: 2.5em;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.ranking__row--top .ranking__place {
+    color: var(--accent);
+}
+
+.ranking__row--you td {
+    background: var(--accent-bg);
+}
+
+.ranking__nickname {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ranking__date {
+    color: var(--text);
+    font-size: 13px;
+}
+
+.ranking__message {
+    margin: 0;
+    padding: 30px 12px;
+
+    color: var(--text);
+    text-align: center;
+}
+
+@media (max-width: 560px) {
+    .ranking {
+        padding: 10px 8px;
+    }
+
+    .ranking__header-spacer {
+        width: 1px;
+    }
+
+    .ranking__header button {
+        padding: 6px 10px;
+        font-size: 14px;
+    }
+
+    .ranking__tab {
+        padding: 6px 11px;
+        font-size: 14px;
+    }
+
+    .ranking__table th,
+    .ranking__table td {
+        padding: 8px 6px;
+    }
+
+    .ranking__date {
+        display: none;
+    }
+}
+
+/* =========================
+   Top 10 on result screens
+   ========================= */
+
+.score-submit__place {
+    margin: 0 0 6px;
+
+    color: var(--text-h);
+    font-size: 15px;
+}
+
+.score-submit__place strong {
+    color: var(--accent);
+    font-size: 20px;
+}
+
+.score-submit__board-message {
+    margin: 0 0 8px;
+
+    color: var(--text);
+    font-size: 13px;
+}
+
+.score-board {
+    width: 100%;
+    margin-bottom: 10px;
+
+    border-collapse: collapse;
+
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.score-board td {
+    padding: 4px 6px;
+
+    border-top: 1px solid var(--border);
+
+    color: var(--text-h);
+    text-align: left;
+}
+
+.score-board tr:first-child td {
+    border-top: 0;
+}
+
+.score-board__place {
+    width: 2em;
+
+    color: var(--text);
+    font-weight: 600;
+}
+
+.score-board__name {
+    max-width: 0;
+    width: 100%;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.score-board__name em {
+    color: var(--text);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.score-board .score-board__value,
+.score-board .score-board__moves {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.score-board__value {
+    font-weight: 600;
+}
+
+.score-board__moves {
+    color: var(--text);
+}
+
+/* Your score, where it would land. */
+.score-board__you td {
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.score-board__you .score-board__place {
+    color: var(--accent);
+}
+
+.score-board__you td:first-child {
+    border-radius: 6px 0 0 6px;
+}
+
+.score-board__you td:last-child {
+    border-radius: 0 6px 6px 0;
+}
+
+.score-board__gap td {
+    padding: 0;
+    border-top: 0;
+
+    color: var(--text);
+    text-align: center;
+    line-height: 1;
+}

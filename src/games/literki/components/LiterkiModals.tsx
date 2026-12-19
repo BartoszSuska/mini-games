@@ -4,6 +4,7 @@ import { useLanguage } from "@/LanguageContext";
 import { LETTERS } from "../tiles";
 import type { AiLevel, LiterkiGameState, Tile } from "../types";
 import { TileFace } from "./LiterkiTile";
+import ScoreSubmit from "@/scoreboard/ScoreSubmit";
 
 function Modal({ className = "", children }: { className?: string; children: ReactNode }) {
     return (
@@ -160,6 +161,7 @@ export function ResultModal({
             ) : bestScore !== null ? (
                 <p className="literki__result-note">{t.literki.best}: {bestScore}</p>
             ) : null}
+            <ScoreSubmit game="literki" variant={state.level} value={state.scores.you} />
             <div className="literki__modal-actions">
                 <button type="button" onClick={() => navigate("/")}>{t.utils.backToMenu}</button>
                 <button type="button" onClick={onNewGame}>{t.utils.newGame}</button>

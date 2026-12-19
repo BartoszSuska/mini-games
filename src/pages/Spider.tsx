@@ -13,6 +13,7 @@ import { cardDragSensors } from "@/games/common/dndSensors";
 import { columnCardSpacing } from "@/games/common/layoutUtils";
 import DifficultyModal from '@/games/spider/components/SpiderDifficultyModal';
 import SpiderVictoryModal from '@/games/spider/components/SpiderVictoryModal'
+import useWinStats from '@/games/common/hooks/useWinStats'
 import { captureDragOverlayPositions, resetCardPositions } from '@/games/common/cardMotion';
 import { getDealDuration } from '@/games/common/hooks/useCardDealAnimation';
 
@@ -31,6 +32,7 @@ function Spider() {
     const [invalidCardIds, setInvalidCardIds] = useState<string[]>([])
 
     const [showDifficultyModal, setShowDifficultyModal] = useState(true)
+    const getWinStats = useWinStats(gameState, isDealing, dealId)
 
     const {
         boardRef,
@@ -373,6 +375,8 @@ function Spider() {
                 {isGameWon(gameState) && (
                     <SpiderVictoryModal
                         onNewGame={showDifficultySetting}
+                        difficulty={gameState.difficulty}
+                        getStats={getWinStats}
                     />
                 )}                    
                 </div>

@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../LanguageContext";
 import "../MainMenu.css";
+import { scoreboardEnabled } from "@/scoreboard/scoreboard";
 
 // A tiny crossword for the Literki card: DZIK across, LITR down, sharing the I.
 const LITERKI_TILES = [
@@ -22,6 +23,12 @@ function MainMenu() {
             <h1 className="main-menu__title">
                 {t.mainMenu.title}
             </h1>
+
+            {scoreboardEnabled && (
+                <button className="main-menu__ranking-button" onClick={() => navigate("/ranking")}>
+                    🏆 {t.scoreboard.title}
+                </button>
+            )}
 
             <div className="main-menu__grid">
                 <button

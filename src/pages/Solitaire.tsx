@@ -12,6 +12,7 @@ import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 import { cardDragSensors } from "@/games/common/dndSensors";
 import { columnCardSpacing } from "@/games/common/layoutUtils";
 import VictoryModal from "../games/solitaire/components/VictoryModal";
+import useWinStats from "@/games/common/hooks/useWinStats";
 import { LanguageProvider, useLanguage } from "@/LanguageContext";
 import DifficultyModal from "@/games/solitaire/components/DifficultyModal";
 import { captureDragOverlayPositions, forgetCardPositions, resetCardPositions } from "@/games/common/cardMotion";
@@ -30,6 +31,7 @@ function Solitaire() {
   const [showDifficultyModal, setShowDifficultyModal] = useState(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [invalidCardId, setInvalidCardId] = useState<string | null>(null)
+  const getWinStats = useWinStats(gameState, isDealing, dealId)
 
   useEffect(() => {
     setShowDifficultyModal(true)
@@ -431,6 +433,8 @@ function Solitaire() {
           {isGameWon(gameState) && (
             <VictoryModal
               onNewGame={showDifficultySetting}
+              difficulty={gameState.difficulty}
+              getStats={getWinStats}
             />
           )}
         </div>

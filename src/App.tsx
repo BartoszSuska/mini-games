@@ -4,6 +4,7 @@ import Solitaire from "./pages/Solitaire.tsx"
 import Spider from "./pages/Spider.tsx"
 import Animals from "./pages/Animals.tsx"
 import Literki from "./pages/Literki.tsx"
+import Ranking from "./pages/Ranking.tsx"
 import './App.css'
 import { LanguageProvider } from './LanguageContext.tsx'
 
@@ -19,6 +20,7 @@ function App() {
           <Route path="/spider" element={<Spider />}/>
           <Route path="/animals" element={<Animals />}/>
           <Route path="/literki" element={<Literki />}/>
+          <Route path="/ranking" element={<Ranking />}/>
         </Routes>
       </BrowserRouter>
     </LanguageProvider>
